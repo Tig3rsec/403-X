@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403-Unlocker Extension</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Courier+Prime:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 450px;
+            min-height: 600px;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #00ff41;
+            font-family: 'Courier Prime', monospace;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(0, 255, 65, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(0, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .title {
+            font-family: 'Orbitron', monospace;
+            font-size: 24px;
+            font-weight: 900;
+            color: #00ff41;
+            text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 12px;
+            color: #0ff;
+            opacity: 0.8;
+            letter-spacing: 1px;
+        }
+        
+        .divider {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff41, transparent);
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 4px;
+            background: #00ff41;
+            box-shadow: 0 0 10px #00ff41;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #0ff;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff41;
+            border-radius: 8px;
+            color: #00ff41;
+            font-family: 'Courier Prime', monospace;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #0ff;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+            background: rgba(0, 20, 0, 0.9);
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .option-btn {
+            padding: 12px 8px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff41;
+            border-radius: 8px;
+            color: #00ff41;
+            font-family: 'Courier Prime', monospace;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-btn:hover {
+            background: rgba(0, 255, 65, 0.1);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .option-btn.active {
+            background: rgba(0, 255, 65, 0.2);
+            border-color: #0ff;
+            color: #0ff;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.4);
+        }
+        
+        .start-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00ff41, #0ff);
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-family: 'Orbitron', monospace;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 255, 65, 0.4);
+        }
+        
+        .start-btn:active {
+            transform: translateY(0);
+        }
+        
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .results {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #00ff41;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .result-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            line-height: 1.4;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .result-success {
+            background: rgba(0, 255, 65, 0.1);
+            border-left: 4px solid #00ff41;
+            color: #00ff41;
+        }
+        
+        .result-error {
+            background: rgba(255, 0, 0, 0.1);
+            border-left: 4px solid #ff0040;
+            color: #ff6b6b;
+        }
+        
+        .result-info {
+            background: rgba(0, 255, 255, 0.1);
+            border-left: 4px solid #0ff;
+            color: #0ff;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #0ff;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(0, 255, 65, 0.3);
+            border-top: 3px solid #00ff41;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .status-bar {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: #0ff;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(0, 255, 65, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff41, #0ff);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #00ff41;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0ff;
+        }
+        
+        .export-btn {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #0ff;
+            color: #0ff;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .export-btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+        
+        .current-url-btn {
+            background: rgba(255, 255, 0, 0.1);
+            border: 1px solid #ffff00;
+            color: #ffff00;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .current-url-btn:hover {
+            background: rgba(255, 255, 0, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .settings-btn {
+            position: absolute;
+            right: 0;
+            top: 0;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff41;
+            border-radius: 8px;
+            color: #00ff41;
+            width: 34px;
+            height: 34px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .settings-btn:hover {
+            background: rgba(0, 255, 65, 0.15);
+            box-shadow: 0 0 12px rgba(0, 255, 65, 0.4);
+        }
+
+        .settings-panel {
+            background: rgba(0, 0, 0, 0.85);
+            border: 2px solid #0ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .settings-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 13px;
+            color: #0ff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+            padding-bottom: 8px;
+        }
+
+        .settings-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .settings-row .input-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .settings-row .input-label {
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #0ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider-toggle {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255, 0, 64, 0.3);
+            border: 1px solid #ff0040;
+            transition: 0.3s;
+            border-radius: 22px;
+        }
+
+        .slider-toggle:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ff6b6b;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        .switch input:checked + .slider-toggle {
+            background-color: rgba(0, 255, 65, 0.3);
+            border-color: #00ff41;
+        }
+
+        .switch input:checked + .slider-toggle:before {
+            transform: translateX(20px);
+            background-color: #00ff41;
+        }
+
+        .code-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .code-chip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px 4px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 255, 65, 0.4);
+            border-radius: 6px;
+            font-size: 11px;
+            color: #00ff41;
+            cursor: pointer;
+        }
+
+        .code-chip input {
+            accent-color: #00ff41;
+            cursor: pointer;
+        }
+
+        .code-chip.active {
+            border-color: #0ff;
+            color: #0ff;
+            box-shadow: 0 0 8px rgba(0, 255, 255, 0.3);
+        }
+
+        .settings-save-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #0ff;
+            border-radius: 8px;
+            color: #0ff;
+            font-family: 'Courier Prime', monospace;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .settings-save-btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+        }
+
+        .settings-hint {
+            font-size: 10px;
+            color: rgba(0, 255, 65, 0.6);
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        .burp-badge {
+            display: inline-block;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+            letter-spacing: 1px;
+            vertical-align: middle;
+        }
+
+        .burp-badge.on {
+            background: rgba(0, 255, 65, 0.15);
+            border: 1px solid #00ff41;
+            color: #00ff41;
+        }
+
+        .burp-badge.off {
+            background: rgba(255, 0, 64, 0.1);
+            border: 1px solid #ff0040;
+            color: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg"></div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="header-row">
+                <div>
+                    <div class="title">Shadaw Access</div>
+                    <div class="subtitle">Advanced 4o3 Bypass Extension<span class="burp-badge off" id="burpBadge">BURP OFF</span></div>
+                </div>
+                <button class="settings-btn" id="settingsBtn" title="Burp Suite settings">⚙</button>
+            </div>
+        </div>
+        
+        <div class="divider"></div>
+
+        <div class="settings-panel" id="settingsPanel" style="display: none;">
+            <div class="settings-title">Burp Suite Forwarding</div>
+
+            <div class="toggle-row">
+                <span>Send matched responses to Burp</span>
+                <label class="switch">
+                    <input type="checkbox" id="burpEnabled">
+                    <span class="slider-toggle"></span>
+                </label>
+            </div>
+
+            <div class="settings-row">
+                <div class="input-group">
+                    <label class="input-label">Proxy IP</label>
+                    <input type="text" class="input-field" id="burpHost" placeholder="127.0.0.1" value="127.0.0.1">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Proxy Port</label>
+                    <input type="text" class="input-field" id="burpPort" placeholder="8080" value="8080">
+                </div>
+            </div>
+
+            <label class="input-label">Forward on response code</label>
+            <div class="code-grid" id="codeGrid">
+                <label class="code-chip"><input type="checkbox" data-code="200" checked>200</label>
+                <label class="code-chip"><input type="checkbox" data-code="201">201</label>
+                <label class="code-chip"><input type="checkbox" data-code="204">204</label>
+                <label class="code-chip"><input type="checkbox" data-code="301">301</label>
+                <label class="code-chip"><input type="checkbox" data-code="302">302</label>
+                <label class="code-chip"><input type="checkbox" data-code="307">307</label>
+                <label class="code-chip"><input type="checkbox" data-code="308">308</label>
+                <label class="code-chip"><input type="checkbox" data-code="custom" id="customCodeToggle">Custom</label>
+            </div>
+            <input type="text" class="input-field" id="customCodes" placeholder="e.g. 201,204,207 (comma separated)" style="display:none; margin-bottom: 12px;">
+
+            <button class="settings-save-btn" id="saveSettingsBtn">Save Settings</button>
+            <div class="settings-hint">
+                When a test response matches a selected code, 403-Unlocker replays that exact request through the Burp listener above so it lands in Burp's HTTP history for manual follow-up. Make sure Burp's proxy listener is running on this IP/port first.
+            </div>
+        </div>
+        
+        <div class="input-group">
+            <label class="input-label">Target URL</label>
+            <button class="current-url-btn" id="currentUrlBtn">Use Current Tab URL</button>
+            <input type="url" class="input-field" id="targetUrl" placeholder="https://example.com/admin">
+        </div>
+        
+        <div class="input-group">
+            <label class="input-label">Bypass Techniques</label>
+            <div class="options-grid">
+                <button class="option-btn" data-technique="headers">Headers</button>
+                <button class="option-btn" data-technique="methods">Methods</button>
+                <button class="option-btn" data-technique="paths">Paths</button>
+                <button class="option-btn" data-technique="encoding">Encoding</button>
+                <button class="option-btn" data-technique="useragent">User-Agent</button>
+                <button class="option-btn" data-technique="all">All Techniques</button>
+            </div>
+        </div>
+        
+        <button class="start-btn" id="startBtn">Initialize Bypass</button>
+        
+        <div class="status-bar" id="statusBar" style="display: none;">
+            <div>Status: <span id="statusText">Ready</span></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        
+        <div class="results" id="results" style="display: none;"></div>
+        
+        <button class="export-btn" id="exportBtn" style="display: none;">Export Results</button>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
